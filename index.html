@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprenda Idiomas - Trilha Interativa</title>
+  <style>
+    :root {
+      --orange-primary: #FF6B35;
+      --orange-dark: #D94A15;
+      --green-accent: #22C55E;
+      --green-dark: #15803D;
+      --bg-color: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* BARRA LATERAL */
+    sidebar {
+      width: 260px;
+      border-right: 2px solid var(--border-color);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background-color: var(--card-bg);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--orange-primary);
+      padding: 0 8px;
+    }
+
+    .brand-logo svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item {
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 2px solid transparent;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background-color: #FFF7ED;
+      color: var(--orange-primary);
+      border-color: #FFEDD5;
+    }
+
+    /* ÁREA PRINCIPAL */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* CABEÇALHO */
+    header {
+      height: 72px;
+      border-bottom: 2px solid var(--border-color);
+      padding: 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--card-bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .lang-selector {
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-color);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #F8FAFC;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+      max-width: 240px;
+    }
+
+    .lang-selector:hover {
+      border-color: var(--orange-primary);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background-color: #F8FAFC;
+      border: 1px solid var(--border-color);
+    }
+
+    .streak { color: #F59E0B; }
+    .gems { color: #0EA5E9; }
+    .hearts { color: #EF4444; }
+
+    /* LAYOUT DA TRILHA */
+    .content-area {
+      display: flex;
+      padding: 40px;
+      gap: 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .path-container {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .unit-banner {
+      width: 100%;
+      background: linear-gradient(135deg, var(--orange-primary), #F97316);
+      color: white;
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 var(--orange-dark);
+    }
+
+    .unit-banner h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .unit-banner p { font-size: 0.95rem; opacity: 0.95; font-weight: 500; }
+
+    /* BOTOES DA TRILHA */
+    .node-btn {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background-color: var(--green-accent);
+      border: none;
+      box-shadow: 0 8px 0 var(--green-dark);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 2.2rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .node-btn:hover { filter: brightness(1.05); }
+    .node-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 3px 0 var(--green-dark);
+    }
+
+    .node-btn:nth-child(2) { transform: translateX(-40px); }
+    .node-btn:nth-child(3) { transform: translateX(0px); }
+    .node-btn:nth-child(4) { transform: translateX(40px); }
+    .node-btn:nth-child(5) { transform: translateX(0px); }
+
+    /* MASCOTE */
+    .mascot-sidebar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mascot-card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .fox-svg-container {
+      width: 190px;
+      height: 190px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.08));
+    }
+
+    .speech-bubble {
+      background: #FFF7ED;
+      border: 2px solid #FFEDD5;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #9A3412;
+      position: relative;
+      width: 100%;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 10px 10px 10px;
+      border-style: solid;
+      border-color: transparent transparent #FFEDD5 transparent;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: white;
+      width: 90%;
+      max-width: 520px;
+      border-radius: 28px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 14px;
+      background: var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 40%;
+      background: var(--green-accent);
+      border-radius: 10px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .question-box {
+      background: #F8FAFC;
+      border: 2px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .option-btn {
+      padding: 18px;
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      background: white;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--orange-primary);
+      background-color: #FFF7ED;
+    }
+
+    .option-btn.selected {
+      border-color: var(--orange-primary);
+      background-color: #FFEDD5;
+      color: var(--orange-dark);
+    }
+
+    .btn-confirm {
+      width: 100%;
+      padding: 16px;
+      background: var(--green-accent);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--green-dark);
+    }
+
+    .btn-confirm:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--green-dark);
+    }
+  </style>
+</head>
+<body>
+
+  <sidebar>
+    <div class="brand-logo">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 15L15 40V75C15 80.5228 19.4772 85 25 85H75C80.5228 85 85 80.5228 85 75V40L50 15Z" fill="#FF6B35"/>
+        <polygon points="20,22 40,35 15,42" fill="#D94A15"/>
+        <polygon points="80,22 60,35 85,42" fill="#D94A15"/>
+        <ellipse cx="50" cy="58" rx="25" ry="20" fill="#FFFFFF"/>
+        <ellipse cx="50" cy="50" rx="4" ry="3" fill="#1E293B"/>
+        <circle cx="38" cy="45" r="4" fill="#1E293B"/>
+        <circle cx="62" cy="45" r="4" fill="#1E293B"/>
+      </svg>
+      <span>Idiomas</span>
+    </div>
+
+    <ul class="nav-menu">
+      <li class="nav-item active"><span>📖</span> Aprender</li>
+      <li class="nav-item"><span>🎯</span> Praticar</li>
+      <li class="nav-item"><span>🏆</span> Ranking</li>
+      <li class="nav-item"><span>🛍️</span> Loja</li>
+      <li class="nav-item"><span>👤</span> Perfil</li>
+    </ul>
+  </sidebar>
+
+  <main>
+    <header>
+      <select class="lang-selector" id="languageSelect">
+        <optgroup label="🌐 Mais Populares">
+          <option value="ingless">🇬🇧 Inglês</option>
+          <option value="espanhol">🇪🇸 Espanhol</option>
+          <option value="frances">🇫🇷 Francês</option>
+          <option value="alemao">🇩🇪 Alemão</option>
+          <option value="italiano">🇮🇹 Italiano</option>
+          <option value="japones">🇯🇵 Japonês</option>
+          <option value="coreano">🇰🇷 Coreano</option>
+          <option value="mandarim">🇨🇳 Mandarim</option>
+          <option value="russo">🇷🇺 Russo</option>
+        </optgroup>
+        <optgroup label="🏹 Línguas Indígenas e Ancestrais">
+          <option value="tupi">🏹 Tupi-Guarani</option>
+          <option value="krenak">🌿 Krenak</option>
+          <option value="guarani">🏹 Guarani</option>
+          <option value="nheengatu">🌿 Nheengatu</option>
+        </optgroup>
+        <optgroup label="🌍 Europa & Outras Regiões">
+          <option value="holandes">🇳🇱 Holandês</option>
+          <option value="sueco">🇸🇪 Sueco</option>
+          <option value="noruegues">🇳🇴 Norueguês</option>
+          <option value="dinamarques">🇩🇰 Dinamarquês</option>
+          <option value="finlandes">🇫🇮 Finlandês</option>
+          <option value="polones">🇵🇱 Polonês</option>
+          <option value="tcheco">🇨🇿 Tcheco</option>
+          <option value="grego">🇬🇷 Grego</option>
+          <option value="turco">🇹🇷 Turco</option>
+          <option value="romeno">🇷🇴 Romeno</option>
+          <option value="hungaro">🇭🇺 Húngaro</option>
+          <option value="ucraniano">🇺🇦 Ucraniano</option>
+        </optgroup>
+        <optgroup label="🌏 Ásia & África">
+          <option value="hindi">🇮🇳 Híndi</option>
+          <option value="arabe">🇸🇦 Árabe</option>
+          <option value="hebraico">🇮🇱 Hebraico</option>
+          <option value="vietnamita">🇻🇳 Vietnamita</option>
+          <option value="tailandes">🇹🇭 Tailandês</option>
+          <option value="indonesio">🇮🇩 Indonésio</option>
+          <option value="swahili">🇰🇪 Swahili</option>
+        </optgroup>
+        <optgroup label="✨ Línguas Especiais & Construídas">
+          <option value="esperanto">🟢 Esperanto</option>
+          <option value="irlandes">☘️ Irlandês</option>
+          <option value="gales">🏴󠁧󠁢󠁷󠁬󠁳󠁿 Galês</option>
+          <option value="valiriano">🛡️ Alto Valiriano</option>
+          <option value="klingon">🖖 Klingon</option>
+        </optgroup>
+      </select>
+
+      <div class="status-group">
+        <div class="stat-badge streak">🔥 <span id="streakCount">5</span></div>
+        <div class="stat-badge gems">💎 <span id="gemCount">280</span></div>
+        <div class="stat-badge hearts">❤️ 5</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="path-container">
+        <div class="unit-banner">
+          <h2 id="unitTitle">Unidade 1: Saudações e Frases Iniciais</h2>
+          <p id="unitSubtitle">Aprenda a cumprimentar e se apresentar</p>
+        </div>
+
+        <button class="node-btn" onclick="openLesson('Lição 1')">⭐</button>
+        <button class="node-btn" onclick="openLesson('Lição 2')">💬</button>
+        <button class="node-btn" onclick="openLesson('Lição 3')">📚</button>
+        <button class="node-btn" onclick="openLesson('Lição 4')">🗣️</button>
+        <button class="node-btn" onclick="openLesson('Desafio')">🏆</button>
+      </div>
+
+      <div class="mascot-sidebar">
+        <div class="mascot-card">
+          <div class="fox-svg-container">
+            <svg viewBox="0 0 200 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="35,25 70,75 15,75" fill="#FF6B35" stroke="#D94A15" stroke-width="4"/>
+              <polygon points="42,38 62,72 26,72" fill="#FFD8CC"/>
+              <polygon points="165,25 130,75 185,75" fill="#FF6B35" stroke="#D94A15" stroke-width="4"/>
+              <polygon points="158,38 138,72 174,72" fill="#FFD8CC"/>
+              <path d="M 30,85 C 20,130 70,155 100,155 C 130,155 180,130 170,85 C 165,60 135,50 100,50 C 65,50 35,60 30,85 Z" fill="#FF6B35" stroke="#D94A15" stroke-width="4"/>
+              <path d="M 55,100 C 45,130 80,150 100,150 C 120,150 155,130 145,100 C 130,90 70,90 55,100 Z" fill="#FFFFFF"/>
+              <circle cx="72" cy="92" r="8" fill="#1E293B"/>
+              <circle cx="75" cy="89" r="3" fill="#FFFFFF"/>
+              <circle cx="128" cy="92" r="8" fill="#1E293B"/>
+              <circle cx="131" cy="89" r="3" fill="#FFFFFF"/>
+              <ellipse cx="100" cy="112" rx="7" ry="5" fill="#1E293B"/>
+              <path d="M 94,120 Q 100,126 106,120" stroke="#1E293B" stroke-width="3" fill="none"/>
+              <path d="M 45,145 Q 100,135 155,145 L 175,210 C 175,210 140,215 100,215 C 60,215 25,210 25,210 Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="4"/>
+              <path d="M 75,145 C 85,170 115,170 125,145" stroke="#2563EB" stroke-width="6" fill="none"/>
+              <line x1="88" y1="162" x2="88" y2="185" stroke="#FFFFFF" stroke-width="3"/>
+              <line x1="112" y1="162" x2="112" y2="185" stroke="#FFFFFF" stroke-width="3"/>
+            </svg>
+          </div>
+
+          <div class="speech-bubble" id="foxMessage">
+            "Hello! Pronto para aprender uma nova língua?"
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="lessonModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+        <button class="close-btn" onclick="closeLesson()">✕</button>
+      </div>
+
+      <div class="question-box" id="questionTitle">
+        Como se diz "Olá" neste idioma?
+      </div>
+
+      <div class="options-grid" id="optionsContainer"></div>
+
+      <button class="btn-confirm" onclick="checkAnswer()">VERIFICAR</button>
+    </div>
+  </div>
+
+  <script>
+    // BASE DE DADOS COMPLETA COM DEZENAS DE IDIOMAS
+    const languageData = {
+      ingless: { msg: '"Hello! Ready to practice English?"', q: 'Como se diz "Olá" em Inglês?', opts: ['Hello', 'Goodbye', 'Please', 'Thanks'], correct: 'Hello' },
+      espanhol: { msg: '"¡Hola! ¿Vamos a aprender español?"', q: 'Como se diz "Olá" em Espanhol?', opts: ['Hola', 'Adió', 'Gracias', 'Por favor'], correct: 'Hola' },
+      frances: { msg: '"Bonjour! Prêt a aprender francês?"', q: 'Como se diz "Olá" em Francês?', opts: ['Bonjour', 'Au revoir', 'Merci', 'Oui'], correct: 'Bonjour' },
+      alemao: { msg: '"Hallo! Lust auf Deutsch?"', q: 'Como se diz "Olá" em Alemão?', opts: ['Hallo', 'Tschüss', 'Danke', 'Ja'], correct: 'Hallo' },
+      italiano: { msg: '"Ciao! Impariamo l\'italiano?"', q: 'Como se diz "Olá" em Italiano?', opts: ['Ciao', 'Arrivederci', 'Grazie', 'Prego'], correct: 'Ciao' },
+      japones: { msg: '"Konnichiwa! (こんにちは)"', q: 'Como se diz "Olá" em Japonês?', opts: ['Konnichiwa', 'Sayonara', 'Arigato', 'Hai'], correct: 'Konnichiwa' },
+      coreano: { msg: '"Annyeonghaseyo! (안녕하세요)"', q: 'Como se diz "Olá" em Coreano?', opts: ['Annyeonghaseyo', 'Gamsahamnida', 'Ne', 'Anio'], correct: 'Annyeonghaseyo' },
+      mandarim: { msg: '"Nǐ hǎo! (你好)"', q: 'Como se diz "Olá" em Mandarim?', opts: ['Nǐ hǎo', 'Xièxiè', 'Zàijiàn', 'Shì'], correct: 'Nǐ hǎo' },
+      russo: { msg: '"Privet! (Привет)"', q: 'Como se diz "Olá" em Russo?', opts: ['Privet', 'Paka', 'Spasibo', 'Da'], correct: 'Privet' },
+      
+      tupi: { msg: '"Ndeô! Vamos aprender Tupi-Guarani?"', q: 'Como se diz "Olá" em Tupi-Guarani?', opts: ['Ndeô', 'Aney', 'Ka\'a', 'Ara'], correct: 'Ndeô' },
+      krenak: { msg: '"Aney! Vamos praticar a língua Krenak?"', q: 'Como se diz "Olá" em Krenak?', opts: ['Aney', 'Ndeô', 'Kren', 'Po'], correct: 'Aney' },
+      guarani: { msg: '"Mba\'éichapa! Vamos aprender Guarani?"', q: 'Como se diz "Como vai?" em Guarani?', opts: ['Mba\'éichapa', 'Aguyje', 'Eñe\'ẽ', 'Cheroga'], correct: 'Mba\'éichapa' },
+      nheengatu: { msg: '"Puranga ara! Vamos aprender Nheengatu?"', q: 'Como se diz "Bom dia" em Nheengatu?', opts: ['Puranga ara', 'Katu', 'Iauaretê', 'Mira'], correct: 'Puranga ara' },
+
+      holandes: { msg: '"Hallo! Klaar voor Nederlands?"', q: 'Como se diz "Olá" em Holandês?', opts: ['Hallo', 'Dag', 'Dank je', 'Ja'], correct: 'Hallo' },
+      sueco: { msg: '"Hej! Ska vi lära oss svenska?"', q: 'Como se diz "Olá" em Sueco?', opts: ['Hej', 'Hejdå', 'Tack', 'Ja'], correct: 'Hej' },
+      noruegues: { msg: '"Hei! Klar for norsk?"', q: 'Como se diz "Olá" em Norueguês?', opts: ['Hei', 'Ha det', 'Takk', 'Ja'], correct: 'Hei' },
+      dinamarques: { msg: '"Hej! Skal vi lære dansk?"', q: 'Como se diz "Olá" em Dinamarquês?', opts: ['Hej', 'Farvel', 'Tak', 'Ja'], correct: 'Hej' },
+      finlandes: { msg: '"Hei! Opitaanko suomea?"', q: 'Como se diz "Olá" em Finlandês?', opts: ['Hei', 'Näkemiin', 'Kiitos', 'Kyllä'], correct: 'Hei' },
+      polones: { msg: '"Cześć! Uczymy się polskiego?"', q: 'Como se diz "Olá" em Polonês?', opts: ['Cześć', 'Do widzenia', 'Dziękuję', 'Tak'], correct: 'Cześć' },
+      tcheco: { msg: '"Ahoj! Naučíme se česky?"', q: 'Como se diz "Olá" em Tcheco?', opts: ['Ahoj', 'Ahoj (Tchau)', 'Děkuji', 'Ano'], correct: 'Ahoj' },
+      grego: { msg: '"Yassas! (Γεια σας)"', q: 'Como se diz "Olá" em Grego?', opts: ['Yassas', 'Antio', 'Efcharisto', 'Nai'], correct: 'Yassas' },
+      turco: { msg: '"Merhaba! Türkçe öğrenelim mi?"', q: 'Como se diz "Olá" em Turco?', opts: ['Merhaba', 'Hoşça kal', 'Teşekkürler', 'Evet'], correct: 'Merhaba' },
+      romeno: { msg: '"Salut! Învățăm română?"', q: 'Como se diz "Olá" em Romeno?', opts: ['Salut', 'La revedere', 'Mulțumesc', 'Da'], correct: 'Salut' },
+      hungaro: { msg: '"Szia! Tanuljunk magyarul?"', q: 'Como se diz "Olá" em Húngaro?', opts: ['Szia', 'Viszlát', 'Köszönöm', 'Igen'], correct: 'Szia' },
+      ucraniano: { msg: '"Pryvit! (Привіт)"', q: 'Como se diz "Olá" em Ucraniano?', opts: ['Pryvit', 'Do pobachennya', 'Dyakuyu', 'Tak'], correct: 'Pryvit' },
+
+      hindi: { msg: '"Namaste! (नमस्ते)"', q: 'Como se diz "Olá" em Híndi?', opts: ['Namaste', 'Alvida', 'Dhanyavaad', 'Haan'], correct: 'Namaste' },
+      arabe: { msg: '"Marhaban! (مرحبا)"', q: 'Como se diz "Olá" em Árabe?', opts: ['Marhaban', 'Wada\'an', 'Shukran', 'Na\'am'], correct: 'Marhaban' },
+      hebraico: { msg: '"Shalom! (שלום)"', q: 'Como se diz "Olá" em Hebraico?', opts: ['Shalom', 'Lehitraot', 'Toda', 'Ken'], correct: 'Shalom' },
+      vietnamita: { msg: '"Xin chào!"', q: 'Como se diz "Olá" em Vietnamita?', opts: ['Xin chào', 'Tạm biệt', 'Cảm ơn', 'Vâng'], correct: 'Xin chào' },
+      tailandes: { msg: '"Sawatdee! (สวัสดี)"', q: 'Como se diz "Olá" em Tailandês?', opts: ['Sawatdee', 'Lākòn', 'Khōp khun', 'Chài'], correct: 'Sawatdee' },
+      indonesio: { msg: '"Halo! Belajar bahasa Indonesia?"', q: 'Como se diz "Olá" em Indonésio?', opts: ['Halo', 'Selamat tinggal', 'Terima kasih', 'Ya'], correct: 'Halo' },
+      swahili: { msg: '"Jambo! Tujifunze Kiswahili?"', q: 'Como se diz "Olá" em Swahili?', opts: ['Jambo', 'Kwaheri', 'Asante', 'Ndiyo'], correct: 'Jambo' },
+
+      esperanto: { msg: '"Saluton! Ĉu ni lernu Esperanton?"', q: 'Como se diz "Olá" em Esperanto?', opts: ['Saluton', 'Ĝis revido', 'Dankon', 'Jes'], correct: 'Saluton' },
+      irlandes: { msg: '"Dia duit! Learn Irish?"', q: 'Como se diz "Olá" em Irlandês?', opts: ['Dia duit', 'Slán', 'Go raibh maith agat', 'Is ea'], correct: 'Dia duit' },
+      gales: { msg: '"Shwmae! Learn Welsh?"', q: 'Como se diz "Olá" em Galês?', opts: ['Shwmae', 'Hwyl nifor', 'Diolch', 'Ie'], correct: 'Shwmae' },
+      valiriano: { msg: '"Valar Morghulis!"', q: 'Qual a resposta para "Valar Morghulis"?', opts: ['Valar Dohaeris', 'Kirimvose', 'Rytsas', 'Kepa'], correct: 'Valar Dohaeris' },
+      klingon: { msg: '"Qapla\'! Learn Klingon?"', q: 'Como se diz "Sucesso / Honra" em Klingon?', opts: ['Qapla\'', 'NuqneH', 'tlhIngan', 'HIja\''], correct: 'Qapla\'' }
+    };
+
+    const langSelect = document.getElementById('languageSelect');
+    const foxMessage = document.getElementById('foxMessage');
+    const unitTitle = document.getElementById('unitTitle');
+    const modal = document.getElementById('lessonModal');
+    const questionTitle = document.getElementById('questionTitle');
+    const optionsContainer = document.getElementById('optionsContainer');
+
+    let selectedOption = null;
+
+    langSelect.addEventListener('change', (e) => {
+      const key = e.target.value;
+      const data = languageData[key];
+      if (data) {
+        foxMessage.innerText = data.msg;
+        unitTitle.innerText = `Unidade 1: ${e.target.options[e.target.selectedIndex].text}`;
+      }
+    });
+
+    function openLesson(name) {
+      const key = langSelect.value;
+      const data = languageData[key];
+
+      if (!data) return;
+
+      questionTitle.innerText = data.q;
+      optionsContainer.innerHTML = '';
+      selectedOption = null;
+
+      data.opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => {
+          document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedOption = opt;
+        };
+        optionsContainer.appendChild(btn);
+      });
+
+      modal.style.display = 'flex';
+    }
+
+    function closeLesson() {
+      modal.style.display = 'none';
+    }
+
+    function checkAnswer() {
+      const key = langSelect.value;
+      const data = languageData[key];
+
+      if (!selectedOption) {
+        alert('Selecione uma opção!');
+        return;
+      }
+
+      if (selectedOption === data.correct) {
+        alert('✨ Correto! +10 Gemas!');
+        const gems = document.getElementById('gemCount');
+        gems.innerText = parseInt(gems.innerText) + 10;
+        closeLesson();
+      } else {
+        alert('Tente novamente!');
+      }
+    }
+  </script>
+</body>
+</html>
